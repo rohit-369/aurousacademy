@@ -404,7 +404,7 @@ const BlogListClient = () => {
     };
 
     const handleRedirectToCall = () => {
-        window.location.href = 'tel:+919522512624';
+        window.location.href = 'tel:+919993936947';
     };
 
     if (loading) {

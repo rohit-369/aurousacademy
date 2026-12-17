@@ -36,7 +36,7 @@ export default function BannerChildPage() {
 
   const handleRedirectToCall = () => {
     if (typeof window !== 'undefined') {
-      window.location.href = 'tel:+919522512624';
+      window.location.href = 'tel:+919993936947';
     }
   };
 

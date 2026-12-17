@@ -34,7 +34,7 @@ export default function ContactPageClient() {
   };
 
   const handleRedirectToCall = () => {
-    window.location.href = 'tel:+919522512624';
+    window.location.href = 'tel:+919993936947';
   };
 
   return (

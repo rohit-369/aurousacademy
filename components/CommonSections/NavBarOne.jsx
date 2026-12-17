@@ -189,7 +189,7 @@ const NavBarOne = () => {
                                 <div className="absolute left-0 top-full hidden group-hover:block w-52 bg-white shadow-xl rounded-xl border border-slate-100 p-2 z-50">
                                     <Link href="/about" className="block p-2.5 hover:bg-emerald-50/60 rounded-lg text-slate-800 hover:text-aurous-darkGreen transition font-semibold">About Academy</Link>
                                     <Link href="/ourTeam" className="block p-2.5 hover:bg-emerald-50/60 rounded-lg text-slate-800 hover:text-aurous-darkGreen transition font-semibold">Directors' Message</Link>
-                                    <Link href="/ourFaculty" className="block p-2.5 hover:bg-emerald-50/60 rounded-lg text-slate-800 hover:text-aurous-darkGreen transition font-semibold"> Our Faculty</Link>
+                                    {/* <Link href="/ourFaculty" className="block p-2.5 hover:bg-emerald-50/60 rounded-lg text-slate-800 hover:text-aurous-darkGreen transition font-semibold">Our Faculty</Link> */}
                                 </div>
                             </div>
                             {/* Scholarship Events Dropdown */}
@@ -314,7 +314,7 @@ const NavBarOne = () => {
 
                         <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg p-3 text-sm font-bold text-slate-800 hover:bg-emerald-50/60">About Academy</Link>
                         <Link href="/ourTeam" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg p-3 text-sm font-bold text-slate-800 hover:bg-emerald-50/60">Directors' Message</Link>
-                        <Link href="/ourFaculty" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg p-3 text-sm font-bold text-slate-800 hover:bg-emerald-50/60">Faculty</Link>
+                        {/* <Link href="/ourFaculty" onClick={() => setMobileMenuOpen(false)} className="block rounded-lg p-3 text-sm font-bold text-slate-800 hover:bg-emerald-50/60">Our Faculty</Link> */}
 
                         <button
                             type="button"

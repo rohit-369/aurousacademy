@@ -68,7 +68,7 @@
 .intro {
   font-size: 14px;
   line-height: 1.8;
-  max-width: 660px;
+  /* max-width: 660px; */
   margin: 0 auto;
   color: #607565;
 }

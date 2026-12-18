@@ -73,7 +73,7 @@ const Footer = () => {
                 <Link href="/refundPolicy" className="transition hover:text-aurous-yellow">Refund Policy</Link>
               </li>
               <li>
-                <a href="/AUROUS_BROCHURE_NEW.pdf" download="Updated Brochure.pdf" className="transition hover:text-aurous-yellow">Download Brochure</a>
+                <a href="/AUROUS_BROCHURE_NEW.pdf" download="Aurous-Brochure.pdf" className="transition hover:text-aurous-yellow">Download Brochure</a>
               </li>
               <li>
                 <Link href="/blog" className="transition hover:text-aurous-yellow">Blog</Link>

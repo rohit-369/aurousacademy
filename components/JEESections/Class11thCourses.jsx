@@ -75,7 +75,7 @@ structured study plans, and rigorous practice sessions that enhance
 their academic proficiency and problem-solving abilities, ultimately
 paving the way for success in JEE and other competitive examinations.
 `,
-            targetYear: '2028',
+            targetYear: '2029',
             admissionOpen: true,
             img: class11thImg,
             programPlanner: [

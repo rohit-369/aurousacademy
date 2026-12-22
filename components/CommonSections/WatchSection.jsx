@@ -63,7 +63,7 @@ const StudentStoriesSection = () => {
       setLoading(true);
       setError('');
       const response = await Network.fetchCourses(instId.instId);
-      console.log('target response', response);
+      // console.log('target response', response);
       const courses = response?.courses || [];
       const target = courses.find(
         (c) =>

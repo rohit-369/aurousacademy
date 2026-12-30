@@ -190,7 +190,7 @@ const VerifiedStudentsResultSection = () => {
           </div>
 
           <Link
-            href="#"
+            href="/result"
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-aurous-darkGreen px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-950/10 transition hover:scale-105 hover:bg-[#00523F] sm:text-sm"
           >
             <span>View All Results</span>

@@ -71,7 +71,7 @@ const FAQHomeSection = () => {
 
                             {/* Blogs */}
                             <Link
-                                href="/blog"
+                                href="#"
                                 className="resource-card group flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white p-4"
                             >
                                 <div className="res-icon flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-aurous-darkGreen transition-colors">

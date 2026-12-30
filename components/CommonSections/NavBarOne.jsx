@@ -236,6 +236,8 @@ const NavBarOne = () => {
                                                                 const data = {
                                                                     courseId: resultCourseId,
                                                                     parentId: year.id,
+                                                                    folder: { id: item.id, title: item?.title || item?.name },
+                                                                    year: { id: year.id, title: year?.title || year?.name },
                                                                 };
                                                                 sessionStorage.setItem('resultParams', JSON.stringify(data));
                                                                 window.dispatchEvent(new CustomEvent('resultParamsChanged', { detail: data }));
@@ -335,7 +337,12 @@ const NavBarOne = () => {
                                                     key={year.id}
                                                     href="/result"
                                                     onClick={() => {
-                                                        const data = { courseId: resultCourseId, parentId: year.id };
+                                                        const data = {
+                                                            courseId: resultCourseId,
+                                                            parentId: year.id,
+                                                            folder: { id: item.id, title: item?.title || item?.name },
+                                                            year: { id: year.id, title: year?.title || year?.name },
+                                                        };
                                                         sessionStorage.setItem('resultParams', JSON.stringify(data));
                                                         window.dispatchEvent(new CustomEvent('resultParamsChanged', { detail: data }));
                                                         setMobileMenuOpen(false);

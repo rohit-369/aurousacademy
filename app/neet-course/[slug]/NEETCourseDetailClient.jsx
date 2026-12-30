@@ -178,7 +178,7 @@ export default function NEETCourseDetailClient({ slug }) {
                             <Box component="span" sx={{ display: 'block', width: 34, height: 2, background: '#ffdc18' }} />
                             {program.eyebrow}
                         </Box>
-                        <Typography component="h1" sx={{ fontSize: { xs: '54px', md: '55px' }, lineHeight: 1, letterSpacing: '-2.5px', fontWeight: 850, margin: '0 0 10px' }}>
+                        <Typography component="h1" sx={{ fontSize: { xs: '54px', md: '50px' }, lineHeight: 1, letterSpacing: '-2.5px', fontWeight: 850, margin: '0 0 10px' }}>
                             <Box component="span" sx={{ fontSize: '0.62em', letterSpacing: '-1px', color: '#ffdc18' }}>{program.titlePrefix}</Box>
                             <br />
                             {program.titleMain}

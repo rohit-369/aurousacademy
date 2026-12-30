@@ -21,6 +21,25 @@ import TrophyIcon from '@mui/icons-material/EmojiEvents';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import instId from "@/constant/instId";
 
+const toUrlSegment = (value) =>
+    String(value || '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-zA-Z0-9-]/g, '')
+        .replace(/-+/g, '-')
+        .replace(/^-+|-+$/g, '');
+
+const getSlugsFromUrl = () => {
+    if (typeof window === 'undefined') return [];
+    return (window.location.pathname || '')
+        .replace(/^\/result\/?/, '')
+        .split('/')
+        .filter(Boolean)
+        .map((segment) => {
+            try { return decodeURIComponent(segment); } catch { return segment; }
+        });
+};
+
 const ResultSection2 = () => {
 
     // const instId = 120;
@@ -43,42 +62,59 @@ const ResultSection2 = () => {
     useEffect(() => {
         window.scrollTo(0, 0);
 
-        let courseId = null;
-        let parentId = null;
+        const init = async () => {
+            const slugs = getSlugsFromUrl();
 
-        try {
-            const stored = sessionStorage.getItem('resultParams');
-            if (stored) {
-                const parsed = JSON.parse(stored);
-                courseId = parsed?.courseId ?? null;
-                parentId = parsed?.parentId ?? null;
+            if (slugs.length > 0) {
+                const courseId = await findResultCourseId();
+                if (courseId) {
+                    await navigateBySlugs(courseId, slugs);
+                    return;
+                }
             }
-        } catch (error) {
-            console.error('Error reading result params:', error);
-        }
 
-        sessionStorage.removeItem('resultParams');
+            let courseId = null;
+            let parentId = null;
+            let folder = null;
+            let year = null;
 
-        if (courseId && parentId) {
-            setOriginalCourseId(courseId);
-            setSelectedCourse({ id: courseId });
-            setNavigationStack([{ id: courseId }]);
-            getMergedSchedules(courseId, parentId);
-        } else {
-            getAllCourses();
-        }
+            try {
+                const stored = sessionStorage.getItem('resultParams');
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    courseId = parsed?.courseId ?? null;
+                    parentId = parsed?.parentId ?? null;
+                    folder = parsed?.folder ?? null;
+                    year = parsed?.year ?? null;
+                }
+            } catch (error) {
+                console.error('Error reading result params:', error);
+            }
+
+            sessionStorage.removeItem('resultParams');
+
+            if (courseId && parentId) {
+                await applyResultParams(courseId, parentId, folder, year);
+            } else {
+                const resultCourseId = await findResultCourseId();
+                if (resultCourseId) {
+                    await navigateBySlugs(resultCourseId, []);
+                } else {
+                    getAllCourses();
+                }
+            }
+        };
+
+        init();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Re-run when a new result is selected from the navbar while already on /result
     useEffect(() => {
         const handleResultParamsChanged = (event) => {
-            const { courseId, parentId } = event.detail || {};
+            const { courseId, parentId, folder, year } = event.detail || {};
             if (courseId && parentId) {
-                setOriginalCourseId(courseId);
-                setSelectedCourse({ id: courseId });
-                setNavigationStack([{ id: courseId }]);
-                getMergedSchedules(courseId, parentId);
+                applyResultParams(courseId, parentId, folder, year);
             }
         };
 
@@ -86,6 +122,31 @@ const ResultSection2 = () => {
         return () => window.removeEventListener('resultParamsChanged', handleResultParamsChanged);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
+
+    // Keep state in sync with browser back/forward navigation
+    useEffect(() => {
+        const handlePopState = () => {
+            const slugs = getSlugsFromUrl();
+            const courseId = originalCourseId;
+            const apply = (id) => {
+                if (id) {
+                    navigateBySlugs(id, slugs);
+                } else {
+                    setLoading(false);
+                    setSelectedSceduleList([]);
+                }
+            };
+            if (courseId) {
+                apply(courseId);
+            } else {
+                findResultCourseId().then(apply);
+            }
+        };
+
+        window.addEventListener('popstate', handlePopState);
+        return () => window.removeEventListener('popstate', handlePopState);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [originalCourseId]);
 
     // Auto-select first course when coursesList loads
     useEffect(() => {
@@ -106,7 +167,7 @@ const ResultSection2 = () => {
 
             const filteredCourses = course.filter(course =>
                 course?.active === true &&
-                course?.id === 3661  // Result course ID
+                (course?.name || course?.title || '').trim().toLowerCase() === 'website results'
             );
             setCoursesList(filteredCourses);
         } catch (error) {
@@ -136,6 +197,112 @@ const ResultSection2 = () => {
         }
     };
 
+    const findResultCourseId = async () => {
+        try {
+            const response = await Network.fetchCourses(instId.instId);
+            const courses = response?.courses || [];
+            const target = courses.find(
+                (c) => (c?.name || c?.title || '').trim().toLowerCase() === 'website results'
+            );
+            return target?.id || null;
+        } catch (error) {
+            console.error('Error finding result course:', error);
+            return null;
+        }
+    };
+
+    const collectImagesRecursive = async (courseId, parentId, depth = 0) => {
+        if (depth > 6) return [];
+        const response = await Network.fetchScheduleApi(courseId, parentId);
+        const list = (response?.contentList || []).filter((it) => it?.active !== false);
+        const images = [];
+        const childIds = [];
+        for (const item of list) {
+            const isImage =
+                item?.entityType === 'image' ||
+                ((item?.thumb || item?.image || item?.url) && item?.entityType !== 'folder');
+            if (isImage) {
+                images.push(item);
+            } else if (item?.id != null) {
+                childIds.push(item.id);
+            }
+        }
+        const childImages = await Promise.all(
+            childIds.map((id) => collectImagesRecursive(courseId, id, depth + 1))
+        );
+        return [...images, ...childImages.flat()];
+    };
+
+    const navigateBySlugs = async (courseId, slugs = []) => {
+        setLoading(true);
+        try {
+            const stack = [{ id: courseId }];
+            let parentId = 0;
+
+            for (const slug of slugs) {
+                const response = await Network.fetchScheduleApi(courseId, parentId);
+                const list = (response?.contentList || []).filter((it) => it?.active !== false);
+                const match = list.find(
+                    (it) => toUrlSegment(it?.title || it?.name).toLowerCase() === toUrlSegment(slug).toLowerCase()
+                );
+                if (!match) break;
+                stack.push(match);
+                parentId = match.id;
+            }
+
+            const images = await collectImagesRecursive(courseId, parentId);
+            const last = stack[stack.length - 1];
+            setOriginalCourseId(courseId);
+            setNavigationStack(stack);
+            setSelectedCourse(last);
+            setSelectedSceduleList(images);
+        } catch (error) {
+            console.error('Error loading result images:', error);
+            setSelectedSceduleList([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const syncUrl = (stack) => {
+        const segments = (stack || [])
+            .slice(1)
+            .map((item) => toUrlSegment(item?.title || item?.name))
+            .filter(Boolean);
+        const path = segments.length ? `/result/${segments.join('/')}` : '/result';
+        if (typeof window !== 'undefined' && window.location.pathname !== path) {
+            window.history.pushState(null, '', path);
+        }
+    };
+
+    const applyResultParams = async (courseId, parentId, folder, year) => {
+        setLoading(true);
+        try {
+            setOriginalCourseId(courseId);
+            const folderTitle = folder?.title || folder?.name;
+            const yearTitle = year?.title || year?.name || parentName;
+            const stack = [{ id: courseId }];
+            if (folderTitle) {
+                stack.push({ id: folder?.id, title: folderTitle, name: folderTitle });
+            }
+            stack.push({ id: parentId, title: yearTitle || '', name: yearTitle || '' });
+            setNavigationStack(stack);
+            setSelectedCourse({ id: parentId, title: yearTitle || '', name: yearTitle || '' });
+            const images = await collectImagesRecursive(courseId, parentId);
+            setSelectedSceduleList(images);
+            const segments = stack.slice(1).map((it) => toUrlSegment(it?.title || it?.name)).filter(Boolean);
+            const path = segments.length ? `/result/${segments.join('/')}` : '/result';
+            if (typeof window !== 'undefined' && window.location.pathname !== path) {
+                window.history.pushState(null, '', path);
+            }
+        } catch (error) {
+            console.error('Error loading result images:', error);
+            setSelectedSceduleList([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const handleCardClick = (item) => {
         const newStack = [...navigationStack, item];
         setNavigationStack(newStack);
@@ -148,26 +315,27 @@ const ResultSection2 = () => {
 
         const parentId = navigationStack.length > 0 ? item.id : 0;
         getMergedSchedules(courseId, parentId);
+        syncUrl(newStack);
     };
 
     const handleBackClick = () => {
         if (navigationStack.length > 1) {
             const previousStack = navigationStack.slice(0, -1);
-            setNavigationStack(previousStack);
-            const previousItem = previousStack[previousStack.length - 1];
-            setSelectedCourse(previousItem);
-
-            const parentId = previousStack.length > 1 ? previousItem.id : 0;
-            getMergedSchedules(originalCourseId, parentId);
-        } else if (navigationStack.length === 1) {
+            const slugs = previousStack
+                .slice(1)
+                .map((item) => toUrlSegment(item?.title || item?.name))
+                .filter(Boolean);
+            navigateBySlugs(originalCourseId, slugs);
+            syncUrl(previousStack);
+        } else if (navigationStack.length === 1 && originalCourseId) {
+            navigateBySlugs(originalCourseId, []);
+            syncUrl([]);
+        } else {
             setNavigationStack([]);
             setSelectedCourse(null);
             setSelectedSceduleList([]);
             setOriginalCourseId(null);
-        } else {
-            setSelectedCourse(null);
-            setSelectedSceduleList([]);
-            setOriginalCourseId(null);
+            syncUrl([]);
         }
     };
 
@@ -180,6 +348,7 @@ const ResultSection2 = () => {
 
             const parentId = newStack.length > 1 ? item.id : 0;
             getMergedSchedules(originalCourseId, parentId);
+            syncUrl(newStack);
         }
     };
 
@@ -277,6 +446,12 @@ const ResultSection2 = () => {
         }
     };
 
+    const imageItems = (selectedSceduleList || []).filter(
+        (item) =>
+            item?.entityType === 'image' ||
+            ((item?.thumb || item?.image || item?.url) && item?.entityType !== 'folder')
+    );
+
     return (
         <Box>
             {/* Display Schedules or Courses */}
@@ -300,36 +475,32 @@ const ResultSection2 = () => {
                         </Grid2>
                     ) : selectedSceduleList?.length > 0 ? (
                         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 10, py: 10, maxWidth: '1280px', mx: 'auto', px: { xs: '16px', sm: '24px', lg: '32px' } }}>
-                            {
-                                selectedSceduleList
-                                    .filter((item) => item?.entityType === 'image')
-                                    .map((item) => {
-                                        const rawUrl = item?.thumb || item?.image || item?.url;
-                                        if (!rawUrl) return null;
-                                        const fullUrl = rawUrl.startsWith('http')
-                                            ? rawUrl
-                                            : Endpoints.mediaBaseUrl + rawUrl;
-                                        return (
-                                            <img
-                                                key={item.id}
-                                                src={fullUrl}
-                                                alt={item?.title || item?.name || 'Result'}
-                                                onClick={(e) => handleOpenPreview(item, e)}
-                                                style={{
-                                                    width: '90%',
-                                                    maxWidth: '1000px',
-                                                    height: 'auto',
-                                                    // maxHeight: '480px',
-                                                    // objectFit: 'contain',
-                                                    display: 'block',
-                                                    margin: '0 auto',
-                                                    borderRadius: '12px',
-                                                    cursor: 'pointer',
-                                                }}
-                                            />
-                                        );
-                                    })
-                            }
+                            {imageItems.map((item) => {
+                                const rawUrl = item?.thumb || item?.image || item?.url;
+                                if (!rawUrl) return null;
+                                const fullUrl = rawUrl.startsWith('http')
+                                    ? rawUrl
+                                    : Endpoints.mediaBaseUrl + rawUrl;
+                                return (
+                                    <img
+                                        key={item.id}
+                                        src={fullUrl}
+                                        alt={item?.title || item?.name || 'Result'}
+                                        onClick={(e) => handleOpenPreview(item, e)}
+                                        style={{
+                                            width: '90%',
+                                            maxWidth: '1000px',
+                                            height: 'auto',
+                                            // maxHeight: '480px',
+                                            // objectFit: 'contain',
+                                            display: 'block',
+                                            margin: '0 auto',
+                                            borderRadius: '12px',
+                                            cursor: 'pointer',
+                                        }}
+                                    />
+                                );
+                            })}
                         </Box>
                     ) : (
                         <Box

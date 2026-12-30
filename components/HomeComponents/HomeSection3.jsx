@@ -19,13 +19,13 @@ const HomeSection3 = () => {
                         </p>
                     </div>
 
-                    <Link
+                    {/* <Link
                         href="/course"
                         className="group inline-flex items-center gap-2 self-start text-xs font-extrabold text-aurous-darkGreen transition hover:text-emerald-700 sm:self-auto sm:text-sm"
                     >
                         <span>View All Courses</span>
                         <span className="text-base transition-transform duration-300 group-hover:translate-x-1.5">→</span>
-                    </Link>
+                    </Link> */}
                 </div>
 
                 {/* Course Cards */}

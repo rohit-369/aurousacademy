@@ -7,7 +7,7 @@ const INK = '#17251f';
 const MUTED = '#637068';
 
 const aboutParagraphs = [
-  'Aurous Academy is a coaching institute in Bhopal for IIT-JEE, NEET and Olympiad preparation. We work with students at different stages of their academic journey—from building a foundation in Classes 7 to 10 to preparing for entrance exams in Classes 11, 12 and the dropper year.',
+  'Aurous Academy is a coaching institute in Bhopal for IIT-JEE, NEET, Olympiad and Board preparation. We work with students at different stages of their academic journey—from building a foundation in Classes 7 to 10 to preparing for entrance exams in Classes 11, 12 and the dropper year.',
   'We believe good preparation begins with understanding. In class, we explain concepts, work through examples and help students connect what they learn with the questions they solve. In Physics, Chemistry, Mathematics and Biology, the aim is to build a base that students can return to when a problem becomes more demanding.',
   'Learning does not always happen at the same pace for everyone. A student may understand a chapter in class and still struggle to apply it independently. Doubt-solving sessions and personal guidance give them a chance to revisit a concept, ask questions and work through the steps they find difficult.',
   'Regular practice and tests are part of this process. Reviewing an attempt matters as much as the score: which ideas were clear, where mistakes happened and what needs more practice. This helps students make their next study session more focused and useful.',

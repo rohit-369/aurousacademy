@@ -16,7 +16,7 @@ const campuses = [
   { id: 'campus-1', image: '/Campus1.jpeg', title: 'Campus 1', location: 'Bhopal, Madhya Pradesh', query: 'https://share.google/IlIqCI8C8YrZYK5Lx' },
   { id: 'campus-2', image: '/Campus2.jpeg', title: 'Campus 2', location: 'Bhopal, Madhya Pradesh', query: 'https://share.google/0ws2ZJpEtt0uZ2Ubd' },
   { id: 'campus-3', image: '/Campus3.jpeg', title: 'Campus 3', location: 'Bhopal, Madhya Pradesh', query: 'https://share.google/JHFlQ9DVVYaOUzaZl' },
-  { id: 'campus-4', image: '/Campus4.jpeg', title: 'Lalghati Campus', location: 'Lalghati, Bhopal', query: 'https://maps.app.goo.gl/EmEL8iHgKXbwegRa6?g_st=awb' },
+  { id: 'campus-4', image: '/Campus4.jpeg', title: 'Lalghati Campus', location: 'Lalghati, Bhopal', query: 'https://maps.app.goo.gl/F28HiziPKxuvt8UY6' },
 ];
 
 const placeholderGradients = [
